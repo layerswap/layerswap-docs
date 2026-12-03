@@ -28,7 +28,7 @@ Each setting, and the error you see without it, is described in [build troublesh
 
 ### Next.js
 
-In the App Router, put `<LayerswapConnect>` in a file marked `"use client"`. `fromViemChain` and `defineChain` can be called from a Server Component.
+In the App Router, put `<LayerswapConnect>` and the `getDefaultProviders()` call in a file marked `"use client"`. The wallet providers contain functions, so a Server Component cannot pass them as a prop. `fromViemChain` and `defineChain` can be called from a Server Component.
 
 ```ts title="next.config.ts"
 import type { NextConfig } from 'next';

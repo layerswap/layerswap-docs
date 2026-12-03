@@ -118,6 +118,7 @@ export function PayButton() {
 - **Choose `version` and `chains` when the page loads.** Wallet adapters keep the configuration they first started with. Reload the page before switching between mainnet and testnet or changing the chain list.
 - **Set your own WalletConnect project ID.** Without one, Layerswap's default project is used.
 - **Nothing renders on the server.** The component claims its page slot after hydration, so the button appears on the client.
+- **In the Next.js App Router, start the file with `"use client"`.** The wallet providers contain functions, which a Server Component cannot pass to the component.
 
 ## Next steps
 
