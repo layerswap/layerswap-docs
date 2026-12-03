@@ -113,6 +113,19 @@
         ]
       },
       {
+        "tab": "Connect",
+        "groups": [
+          {
+            "group": "Layerswap Connect",
+            "pages": [
+              "connect/quickstart",
+              "connect/reference",
+              "connect/framework-setup"
+            ]
+          }
+        ]
+      },
+      {
         "tab": "Hosted Page",
         "groups": [
           {

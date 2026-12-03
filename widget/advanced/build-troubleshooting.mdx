@@ -1,10 +1,10 @@
 ---
 title: "Build troubleshooting"
-description: "Fix Vite and Next.js build issues in the self-bundled Widget."
+description: "Fix Vite and Next.js build issues in the self-bundled Widget and Layerswap Connect."
 ---
 
 <Warning>
-  These fixes apply only to the self-bundled `@layerswap/widget`. The recommended React and JavaScript loaders do not put these dependencies in your bundle.
+  These fixes apply only when you bundle Layerswap's packages yourself: the self-bundled `@layerswap/widget` and [`<LayerswapConnect>`](/connect/quickstart). The recommended React and JavaScript loaders do not put these dependencies in your bundle.
 </Warning>
 
 ## Vite: `process is not defined`
@@ -68,3 +68,60 @@ export default nextConfig;
 ```
 
 Replace the wallet-package entries with every chain package your host installs; include `@layerswap/wallets` too if you use the lazy descriptor package. The package names use the published `wallet-imtbl-*` and `wallet-module-*` forms.
+
+With `<LayerswapConnect>`, leave out `@layerswap/widget`. The Pages Router needs this list; without it the build stops at "Collecting page data" with `ERR_MODULE_NOT_FOUND` for a path under `@layerswap/ui-kit/dist/esm/`. The App Router builds without it.
+
+## Next.js Pages Router: `ESM packages (uuid) need to be imported`
+
+With the Solana provider installed, a Pages Router build can fail with:
+
+```text
+./node_modules/rpc-websockets/dist/index.cjs
+Module not found: ESM packages (uuid) need to be imported. Use 'import' to reference the package instead.
+```
+
+`@solana/web3.js` depends on `rpc-websockets`, whose CommonJS build requires a `uuid` version that ships only ES modules. Pin `uuid` to `11.1.1` in your `package.json`, then reinstall:
+
+<CodeGroup>
+
+```json npm
+{
+  "overrides": {
+    "uuid": "11.1.1"
+  }
+}
+```
+
+```json pnpm
+{
+  "pnpm": {
+    "overrides": {
+      "uuid": "11.1.1"
+    }
+  }
+}
+```
+
+```json yarn
+{
+  "resolutions": {
+    "uuid": "11.1.1"
+  }
+}
+```
+
+</CodeGroup>
+
+The App Router is not affected.
+
+## Vite SSR: `ERR_MODULE_NOT_FOUND` at server start
+
+In React Router 7 and other Vite SSR setups, the server can fail to start with `ERR_MODULE_NOT_FOUND` for a file under `node_modules/@layerswap/`. Vite leaves dependencies external on the server, and Node rejects the packages' extensionless imports. Bundle them into the server build:
+
+```ts title="vite.config.ts"
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  ssr: { noExternal: [/^@layerswap\//] },
+});
+```
