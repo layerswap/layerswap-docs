@@ -1,0 +1,137 @@
+---
+title: "Layerswap Connect quickstart"
+description: "Add multi-chain wallet connection to a React app with the LayerswapConnect component from @layerswap/ui-kit."
+---
+
+To let users connect wallets on several chain families through one button, render `<LayerswapConnect>`. It is one React component with no provider to wrap your app in. You pass it the chains you support and a list of wallet providers, and it handles the wallet picker, QR codes, multi-chain wallets, and the connected-wallets view.
+
+It covers EVM, Solana, Starknet, TON, Tron, Bitcoin, Fuel, Stellar and Paradex wallets, and does not call the Layerswap API.
+
+## Install
+
+<CodeGroup>
+
+```bash npm
+npm install @layerswap/ui-kit @layerswap/wallets wagmi @wagmi/core @wagmi/connectors @tanstack/react-query viem zustand@^4.5.7
+```
+
+```bash pnpm
+pnpm add @layerswap/ui-kit @layerswap/wallets wagmi @wagmi/core @wagmi/connectors @tanstack/react-query viem zustand@^4.5.7
+```
+
+```bash yarn
+yarn add @layerswap/ui-kit @layerswap/wallets wagmi @wagmi/core @wagmi/connectors @tanstack/react-query viem zustand@^4.5.7
+```
+
+</CodeGroup>
+
+`react` and `react-dom` 18 or 19 are required. If you keep the Bitcoin provider, also install `@bigmi/client` and `@bigmi/core`.
+
+## Render the component
+
+Import the stylesheet once, then render the component with your chains and wallet providers.
+
+```tsx
+import { LayerswapConnect, defineChain, fromViemChain } from '@layerswap/ui-kit';
+import { getDefaultProviders } from '@layerswap/wallets';
+import { base, mainnet } from 'viem/chains';
+import '@layerswap/ui-kit/index.css';
+
+// Module scope: stable across renders
+const chains = [
+  fromViemChain(mainnet, { name: 'ETHEREUM_MAINNET' }),
+  fromViemChain(base, { name: 'BASE_MAINNET' }),
+  defineChain({
+    name: 'SOLANA_MAINNET',
+    display_name: 'Solana',
+    chain_id: null,
+    type: 'solana',
+    node_url: 'https://api.mainnet-beta.solana.com',
+    transaction_explorer_template: 'https://solscan.io/tx/{0}',
+    account_explorer_template: 'https://solscan.io/account/{0}',
+    token: { symbol: 'SOL', asset: 'SOL', contract: null, decimals: 9 },
+  }),
+];
+
+const walletProviders = getDefaultProviders({
+  walletConnect: {
+    projectId: 'YOUR_WALLETCONNECT_PROJECT_ID',
+    name: 'Your app',
+    description: 'Your app',
+    url: 'https://your.app',
+    icons: ['https://your.app/icon.png'],
+  },
+});
+
+export function Wallet() {
+  return (
+    <LayerswapConnect
+      mode="modal"
+      chains={chains}
+      walletProviders={walletProviders}
+      onConnect={(wallet) => console.log('connected', wallet.address)}
+    />
+  );
+}
+```
+
+The component renders a **Connect a wallet** button. When the user clicks it, the wallet picker opens with the wallets available for your chains. After a wallet connects, the button becomes an account button that opens the connected wallets, where the user can copy an address, open the explorer, disconnect, or connect another wallet.
+
+EVM chains come from viem through `fromViemChain`. Other chain families use `defineChain` with Layerswap's network shape. Wallet SDKs for chain families that are not in `chains` are not loaded.
+
+## Choose a mode
+
+| `mode` | What the component renders |
+|---|---|
+| `modal` | A button that opens the wallet picker in a dialog, or in a draggable sheet on mobile. |
+| `drawer` | A button that opens a drawer. Pass `container` to slide it up inside your own element; without it, the drawer slides up from the bottom of the page. |
+| `inline` | The wallet picker in place, with no button. Once a wallet is connected, it shows the connected wallets. |
+
+## Read the connected wallets
+
+`useLayerswapConnect` returns the connected wallets and the actions from anywhere on the page, including outside the component's subtree.
+
+```tsx
+import { useLayerswapConnect } from '@layerswap/ui-kit';
+
+export function PayButton() {
+  const { wallets, open } = useLayerswapConnect();
+
+  async function pay() {
+    const wallet = wallets[0] ?? (await open());
+    if (!wallet) return; // the user closed the picker
+    console.log('paying from', wallet.address);
+  }
+
+  return <button onClick={pay}>Pay</button>;
+}
+```
+
+`open()` resolves with the wallet the user connects, or `undefined` when they cancel.
+
+## Things to know
+
+<Warning>
+  **One instance per page.** The wallet libraries keep page-global state, so only one `<LayerswapConnect>` can be mounted at a time; a second instance logs an error and renders nothing. For the same reason it cannot share a page with the Layerswap Widget yet.
+</Warning>
+
+- **Choose `version` and `chains` when the page loads.** Wallet adapters keep the configuration they first started with. Reload the page before switching between mainnet and testnet or changing the chain list.
+- **Set your own WalletConnect project ID.** Without one, Layerswap's default project is used.
+- **Nothing renders on the server.** The component claims its page slot after hydration, so the button appears on the client.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Reference" icon="book" href="/connect/reference">
+    Props, the hook, the ref, and how a controlled `open` works
+  </Card>
+  <Card title="Framework setup" icon="wrench" href="/connect/framework-setup">
+    Next.js, Vite, React Router and non-React hosts
+  </Card>
+  <Card title="Theme reference" icon="palette" href="/widget/theme-reference">
+    The `ThemeData` object the `theme` prop accepts
+  </Card>
+  <Card title="Build troubleshooting" icon="bug" href="/widget/advanced/build-troubleshooting">
+    Fixes for bundler and server-rendering errors
+  </Card>
+</CardGroup>

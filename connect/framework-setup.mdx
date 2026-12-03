@@ -1,0 +1,117 @@
+---
+title: "Framework setup"
+description: "What LayerswapConnect needs from Next.js, Vite, React Router and non-React hosts."
+---
+
+`<LayerswapConnect>` and its wallet packages are bundled into your app, so your bundler has to process them. This page lists what each framework needs.
+
+## Requirements
+
+- **React 18 or 19.**
+- **A bundler.** The packages are ESM-only and use extensionless imports, so plain Node, Jest and Vitest cannot load them without a transform.
+- **Node.js 22 or later** for your build toolchain.
+- **A browser with `@property`, `color-mix()` and `oklch()`**, which the stylesheet uses: Chrome 111, Safari 16.4, Firefox 128, or later.
+
+## By framework
+
+The combinations below were built for production and run in a browser with Next.js 15.5, Vite 7, React Router 7.18 and Vue 3.5, on React 18.3 and 19.2.
+
+| Framework | What to configure |
+|---|---|
+| Next.js App Router | The webpack fallbacks for Node-only modules. `transpilePackages` is not needed. |
+| Next.js Pages Router | The webpack fallbacks, `transpilePackages`, and the `uuid` pin. |
+| Vite | Nothing to build and render. Add the Node polyfill plugin if a wallet fails while connecting. |
+| React Router 7 with SSR, and other Vite SSR setups | `ssr.noExternal` for the Layerswap packages. |
+| Vue, Svelte, Angular, plain DOM | Mount the component in a React root. See [non-React hosts](#non-react-hosts). |
+
+Each setting, and the error you see without it, is described in [build troubleshooting](/widget/advanced/build-troubleshooting).
+
+### Next.js
+
+In the App Router, put `<LayerswapConnect>` in a file marked `"use client"`. `fromViemChain` and `defineChain` can be called from a Server Component.
+
+```ts title="next.config.ts"
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
+  webpack: (config) => {
+    config.resolve.fallback = { fs: false, net: false, tls: false };
+    config.externals.push('pino-pretty', 'lokijs', 'encoding');
+    return config;
+  },
+  // Pages Router only
+  transpilePackages: [
+    '@layerswap/ui-kit',
+    '@layerswap/wallets',
+    '@layerswap/wallet-core',
+    '@layerswap/utils',
+    '@layerswap/widget-types',
+    '@layerswap/wallet-evm',
+    '@layerswap/wallet-svm',
+  ],
+};
+
+export default nextConfig;
+```
+
+Add every `@layerswap/wallet-*` package your app installs to `transpilePackages`. `@layerswap/wallets` installs all of them.
+
+### Vite
+
+No configuration is needed to build and show the wallet picker. Vite replaces Node's `crypto` and `stream` with empty modules for some wallet SDK dependencies, so a wallet that relies on them can fail when the user connects. If that happens, add `vite-plugin-node-polyfills`.
+
+### React Router 7 with SSR
+
+```ts title="vite.config.ts"
+import { reactRouter } from '@react-router/dev/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [reactRouter()],
+  define: { global: 'globalThis' },
+  ssr: { noExternal: [/^@layerswap\//] },
+});
+```
+
+The server renders the page without the component, and the button appears after hydration.
+
+## Non-React hosts
+
+There is no Vue, Svelte or Angular wrapper. A non-React host installs `react` and `react-dom` alongside the packages from the [quickstart](/connect/quickstart#install) and mounts the component in a React root. In Vue 3:
+
+```vue title="WalletConnect.vue"
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { LayerswapConnect } from '@layerswap/ui-kit';
+import '@layerswap/ui-kit/index.css';
+import { chains, walletProviders } from './wallet-config';
+
+const host = ref<HTMLDivElement | null>(null);
+let root: Root | undefined;
+
+onMounted(() => {
+  root = createRoot(host.value!);
+  root.render(createElement(LayerswapConnect, { mode: 'modal', chains, walletProviders }));
+});
+onBeforeUnmount(() => root?.unmount());
+</script>
+
+<template>
+  <div ref="host"></div>
+</template>
+```
+
+`wallet-config` exports the `chains` and `walletProviders` from the quickstart. To read the connected wallets from your own framework's code, pass `onWalletsChange` and store the list in your own state.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Build troubleshooting" icon="bug" href="/widget/advanced/build-troubleshooting">
+    The error messages each missing setting produces, and the fix
+  </Card>
+  <Card title="Reference" icon="book" href="/connect/reference">
+    Props, the hook, the ref, and controlled open state
+  </Card>
+</CardGroup>
