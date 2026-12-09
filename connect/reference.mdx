@@ -14,7 +14,7 @@ Everything on this page is exported from `@layerswap/ui-kit`. For a working exam
 <ResponseField name="chains" type="ConnectChain[]" required>
   The chains to connect wallets on. Build EVM chains with [`fromViemChain`](#fromviemchain) and other chain families with [`defineChain`](#definechain).
 
-  Without an EVM chain, the default EVM provider is left out. An EVM provider you created with your own wagmi config is kept.
+  EVM wallets are listed only for the EVM chains here. This holds even for an EVM provider you created with your own wagmi config, so add your wagmi chains to `chains` too.
 </ResponseField>
 
 <ResponseField name="walletProviders" type="(WalletProvider | WalletWrapper | WalletProviderDescriptor)[]" required>
