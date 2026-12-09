@@ -1,0 +1,171 @@
+---
+title: "Layerswap Connect reference"
+description: "Props, chain helpers, the useLayerswapConnect hook, the ref, and controlled open state for LayerswapConnect."
+---
+
+Everything on this page is exported from `@layerswap/ui-kit`. For a working example, start with the [quickstart](/connect/quickstart).
+
+## Props
+
+<ResponseField name="mode" type="'modal' | 'drawer' | 'inline'" required>
+  `modal` and `drawer` render a button that opens the flow. `inline` renders the flow in place.
+</ResponseField>
+
+<ResponseField name="chains" type="ConnectChain[]" required>
+  The chains to connect wallets on. Build EVM chains with [`fromViemChain`](#fromviemchain) and other chain families with [`defineChain`](#definechain).
+
+  EVM wallets are listed only for the EVM chains here. This holds even for an EVM provider you created with your own wagmi config, so add your wagmi chains to `chains` too.
+</ResponseField>
+
+<ResponseField name="walletProviders" type="(WalletProvider | WalletWrapper | WalletProviderDescriptor)[]" required>
+  Wallet providers, usually `getDefaultProviders()` from `@layerswap/wallets`. A lazily loaded provider is loaded only when one of its chain types is in `chains`. Keep the array stable across renders.
+</ResponseField>
+
+<ResponseField name="version" type="'mainnet' | 'testnet'" default="mainnet">
+  The environment, as in the Widget's `config.version`.
+</ResponseField>
+
+<ResponseField name="theme" type="ThemeData">
+  Theme overrides, the same object the Widget accepts. See the [theme reference](/widget/theme-reference). `THEME_COLORS`, exported from `@layerswap/ui-kit`, holds the presets.
+</ResponseField>
+
+<ResponseField name="appName" type="string">
+  Passed to wallet providers that show an app name.
+</ResponseField>
+
+<ResponseField name="onConnect" type="(wallet: Wallet) => void">
+  Called once for each wallet that connects, including wallets restored from an earlier session.
+</ResponseField>
+
+<ResponseField name="onDisconnect" type="(wallet: Wallet) => void">
+  Called once for each wallet that disconnects.
+</ResponseField>
+
+<ResponseField name="onWalletsChange" type="(wallets: Wallet[]) => void">
+  Called with the full list whenever it changes.
+</ResponseField>
+
+<ResponseField name="open" type="boolean">
+  `modal` and `drawer` modes: makes the open state controlled. See [Controlled open state](#controlled-open-state).
+</ResponseField>
+
+<ResponseField name="onOpenChange" type="(open: boolean) => void">
+  `modal` and `drawer` modes: called when the user or the flow asks to open or close.
+</ResponseField>
+
+<ResponseField name="container" type="HTMLElement | null">
+  `drawer` mode: the element the drawer slides up inside. It must be `position: relative` with `overflow: hidden`. Without it, the drawer covers the page with a backdrop, traps keyboard focus, and returns focus to the button when it closes.
+</ResponseField>
+
+## Chain helpers
+
+### `fromViemChain`
+
+Maps a viem or wagmi chain to a `ConnectChain`.
+
+```ts
+import { fromViemChain } from '@layerswap/ui-kit';
+import { arbitrum } from 'viem/chains';
+
+const chain = fromViemChain(arbitrum, { name: 'ARBITRUM_MAINNET', logo: 'https://your.app/arbitrum.png' });
+```
+
+`name` defaults to the chain's name in upper case with `_MAINNET` or `_TESTNET` appended. Pass Layerswap's network name when the chain has to match a Layerswap network. `logo` is optional.
+
+### `defineChain`
+
+A typed identity helper for chains viem does not describe. The object uses Layerswap's network shape.
+
+```ts
+import { defineChain } from '@layerswap/ui-kit';
+
+const solana = defineChain({
+  name: 'SOLANA_MAINNET',
+  display_name: 'Solana',
+  chain_id: null,
+  type: 'solana',
+  node_url: 'https://api.mainnet-beta.solana.com',
+  transaction_explorer_template: 'https://solscan.io/tx/{0}',
+  account_explorer_template: 'https://solscan.io/account/{0}',
+  token: { symbol: 'SOL', asset: 'SOL', contract: null, decimals: 9 },
+});
+```
+
+Both helpers can be called from a Next.js Server Component.
+
+## `useLayerswapConnect`
+
+Returns the state and actions of the mounted `<LayerswapConnect>`. It works anywhere on the page.
+
+```tsx
+const { wallets, isOpen, isMounted, open, close, disconnect } = useLayerswapConnect();
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `wallets` | `Wallet[]` | All connected wallets, across every chain. |
+| `isOpen` | `boolean` | Whether the modal or drawer is showing. |
+| `isMounted` | `boolean` | Whether a `<LayerswapConnect>` is mounted and ready. |
+| `open` | `() => Promise<Wallet \| undefined>` | Opens the wallet picker. Resolves with the connected wallet, or `undefined` when cancelled. |
+| `close` | `() => void` | Closes the modal or drawer and cancels a pending `open()`. |
+| `disconnect` | `(wallet?: Wallet) => Promise<void>` | Disconnects one wallet, or every connected wallet when called without an argument. |
+
+Before a component is mounted, `wallets` is empty and `open()` resolves with `undefined` after logging a warning.
+
+A `ref` on the component exposes the same `open`, `close` and `disconnect`:
+
+```tsx
+import { useRef } from 'react';
+import { LayerswapConnect, type LayerswapConnectHandle } from '@layerswap/ui-kit';
+
+const connect = useRef<LayerswapConnectHandle>(null);
+
+<LayerswapConnect ref={connect} mode="modal" chains={chains} walletProviders={walletProviders} />;
+```
+
+## The `Wallet` object
+
+| Field | Type | Description |
+|---|---|---|
+| `address` | `string` | The active address. |
+| `addresses` | `string[]` | Every address the wallet exposes. |
+| `providerName` | `string` | The chain family, for example `EVM` or `Solana`. |
+| `id` | `string` | The wallet's identifier within its provider. |
+| `displayName` | `string \| undefined` | The wallet's name, when the provider reports one. |
+| `icon` | `string \| undefined` | The wallet's icon. |
+| `chainId` | `string \| number \| undefined` | The wallet's current chain, when the provider reports one. |
+| `isActive` | `boolean` | Whether this is the provider's active wallet. |
+
+Two wallets can share an address across providers, so use `providerName` together with `address` as a key.
+
+## Controlled open state
+
+Pass `open` and `onOpenChange` to own the open state in `modal` and `drawer` modes. The component then shows exactly what `open` says and reports every request through `onOpenChange`.
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<LayerswapConnect mode="modal" open={open} onOpenChange={setOpen} chains={chains} walletProviders={walletProviders} />;
+```
+
+In controlled mode, `open()` from the hook or the ref behaves as follows:
+
+| Situation | What `open()` does |
+|---|---|
+| `open` is already `true` | Starts the wallet picker and returns its promise. |
+| `open` is `false` | Calls `onOpenChange(true)` and waits. The picker starts when you set `open={true}`. |
+| You never set `open={true}` | The promise stays pending until `close()`, another `open()`, or unmount resolves it with `undefined`. |
+| You set `open={false}` after the picker started | The flow is cancelled and the promise resolves with `undefined`. |
+
+When `open` is `true` at page load, the component waits up to five seconds for a saved session to restore before it shows anything. A returning user then sees their connected wallets, not the wallet picker.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Framework setup" icon="wrench" href="/connect/framework-setup">
+    Configuration for Next.js, Vite, React Router and non-React hosts
+  </Card>
+  <Card title="Wallet providers" icon="plug" href="/widget/advanced/wallet-providers">
+    Build the provider list by hand, per chain family
+  </Card>
+</CardGroup>
