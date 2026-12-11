@@ -72,8 +72,8 @@ At 50 bps, an accepted input of 0.1 ETH earns 0.0005 ETH in source-token units. 
 ### When fees become claimable
 
 1. **The swap completes.** Only swaps with status `completed` and a positive recorded integrator fee earn a payout. Failed, expired, and refunded swaps earn no integrator payout. A refund can still incur [source-network gas costs](/concepts/refunds).
-2. **Layerswap funds a batch.** Layerswap uses the source token's recorded USD price for each swap, splits that value by the saved rates, and adds each recipient's shares across the batch. Each dollar of allocation settles as one USDC. The recipient's batch total is rounded down to six decimal places. Layerswap manages batch funding and does not publish a fixed payout schedule or minimum batch payout per recipient.
-3. **The recipient claims USDC.** After the batch funding transaction confirms on Base, open [Claim fees](https://layerswap.io/dashboard/claim), connect the wallet listed as the recipient, and switch to Base. **Available to claim** shows its funded, unclaimed USDC balance across batches. Claiming sends that balance to the connected wallet. The wallet needs ETH on Base for gas. No USDC approval is required.
+2. **Fees become available in batches.** Fees from completed swaps become available to claim in USDC on Base. Layerswap does not publish a fixed payout schedule or minimum payout per recipient.
+3. **Claim your USDC.** Open [Claim fees](https://layerswap.io/dashboard/claim), connect the wallet listed as the recipient, and switch to Base. **Available to claim** shows how much USDC you can claim now. Claiming sends that balance to your connected wallet. You’ll need ETH on Base for gas. No USDC approval is required.
 
 ### Reconcile a payout
 
