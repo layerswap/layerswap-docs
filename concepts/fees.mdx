@@ -71,18 +71,9 @@ At 50 bps, an accepted input of 0.1 ETH earns 0.0005 ETH in source-token units. 
 
 ### Claim your fees
 
-You earn fees on completed swaps. Failed, expired, and refunded swaps earn no integrator fee. A completed swap’s fee may appear in the API before it is available to claim.
+You earn fees on completed swaps. Failed, expired, and refunded swaps earn no integrator fee. To check the fee for a completed swap, read `data.swap.integrator_fee` in the [swap details](/api-reference/swaps/get-swap-details). It may appear there before it is available to claim.
 
 Open [Claim fees](https://layerswap.io/dashboard/claim), connect your recipient wallet, and switch to Base. **Available to claim** shows the USDC you can withdraw to that wallet. You’ll need ETH on Base for gas.
-
-### Reconcile a payout
-
-| To check | Where to look |
-|---|---|
-| Fee earned on a swap | After a completion webhook, or when polling, [get the swap by ID](/api-reference/swaps/get-swap-details). From `data.swap`, save `id`, `status`, `source_token`, `integrator_fee`, `integrator_fee_bps`, and `integrator_fee_splits`. Keep amounts grouped by source token when totaling earnings. |
-| USDC received | Use the transaction hash from your claim to verify the USDC transfer to your wallet on BaseScan. |
-
-For help matching a claim to individual swaps, send the swap IDs and your Base recipient address in [partner chat](https://layerswap.io/dashboard/chat). The Partner API v2 provides per-swap fee details but no payout history.
 
 ### Terms
 
