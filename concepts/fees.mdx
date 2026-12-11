@@ -69,25 +69,24 @@ Each recipient's `bps` is a whole number of basis points of the accepted input a
 
 At 50 bps, an accepted input of 0.1 ETH earns 0.0005 ETH in source-token units. The quote already includes the integrator fee in `total_fee`. Fee discounts and sponsorship leave the integrator fee unchanged.
 
-### When fees become claimable
+### Claim your fees
 
-1. **The swap completes.** Only swaps with status `completed` and a positive recorded integrator fee earn a payout. Failed, expired, and refunded swaps earn no integrator payout. A refund can still incur [source-network gas costs](/concepts/refunds).
-2. **Fees become available in batches.** Fees from completed swaps become available to claim in USDC on Base. Layerswap does not publish a fixed payout schedule or minimum payout per recipient.
-3. **Claim your USDC.** Open [Claim fees](https://layerswap.io/dashboard/claim), connect the wallet listed as the recipient, and switch to Base. **Available to claim** shows how much USDC you can claim now. Claiming sends that balance to your connected wallet. You’ll need ETH on Base for gas. No USDC approval is required.
+You earn fees on completed swaps. Failed, expired, and refunded swaps earn no integrator fee. A completed swap’s fee may appear in the API before it is available to claim.
+
+Open [Claim fees](https://layerswap.io/dashboard/claim), connect your recipient wallet, and switch to Base. **Available to claim** shows the USDC you can withdraw to that wallet. You’ll need ETH on Base for gas.
 
 ### Reconcile a payout
 
 | To check | Where to look |
 |---|---|
 | Fee earned on a swap | After a completion webhook, or when polling, [get the swap by ID](/api-reference/swaps/get-swap-details). From `data.swap`, save `id`, `status`, `source_token`, `integrator_fee`, `integrator_fee_bps`, and `integrator_fee_splits`. Keep amounts grouped by source token when totaling earnings. |
-| USDC available now | Open [Claim fees](https://layerswap.io/dashboard/claim) with the recipient wallet. A zero balance can mean the fees are awaiting batch funding or that the wallet already claimed them. |
-| USDC received | Save the confirmed claim transaction hash and check the USDC transfer to the recipient on BaseScan. One claim can cover several swaps and batches. |
+| USDC received | Use the transaction hash from your claim to verify the USDC transfer to your wallet on BaseScan. |
 
-The Partner API v2 does not expose a payout ledger mapping swaps to batches and claims. For help matching a payout, share the swap IDs, Base recipient address, and any claim transaction hash in [partner chat](https://layerswap.io/dashboard/chat).
+For help matching a claim to individual swaps, send the swap IDs and your Base recipient address in [partner chat](https://layerswap.io/dashboard/chat). The Partner API v2 provides per-swap fee details but no payout history.
 
 ### Terms
 
-The public docs link to the [Layerswap Terms of Service](/legal/terms-of-service) and list no separate integrator-fee agreement. Before launch, the [partnerships team](https://layerswap.io/dashboard/chat) can confirm which terms, payout timing, and minimums apply to your integration.
+Review the [Layerswap Terms of Service](/legal/terms-of-service). For questions about payout timing, minimums, or partner-specific terms, contact the [partnerships team](https://layerswap.io/dashboard/chat).
 
 ## Multi-provider routes
 
