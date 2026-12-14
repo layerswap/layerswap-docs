@@ -75,20 +75,26 @@ At 50 bps, a swap with an input of 0.1 ETH has an integrator fee of 0.0005 ETH. 
 
 To check the fee for an individual swap, read `data.swap.integrator_fee` in [swap details](/api-reference/swaps/get-swap-details).
 
-### When fees become available
+### Track and claim fees in the Partner Dashboard
+
+<Note>
+  **Earnings** is coming soon to the [Partner Dashboard](https://layerswap.io/dashboard). Once it's available, you can track balances and claim USDC from the same page.
+</Note>
 
 Layerswap distributes fees in batches roughly every two weeks, or sooner when enough fees have accumulated. If you need an earlier payout, [contact the partnerships team](https://layerswap.io/dashboard/chat).
 
-- **Pending** fees are earnings from completed swaps awaiting distribution.
-- **Available to claim** is the USDC you can withdraw now.
+Sign in and open [Earnings](https://layerswap.io/dashboard/earnings). Select **Add address**, enter the Base address you used in `recipient`, and select **Save**. You can track up to 20 addresses without connecting a wallet.
 
-The **Earnings** page is coming soon to the [Partner Dashboard](https://layerswap.io/dashboard). It will show pending and claimable balances for each address you track.
+| Balance | What it means |
+|---|---|
+| **Pending USDC** | Fees earned on completed swaps that are awaiting distribution. |
+| **Claimable USDC** | The amount you can withdraw now. |
 
-### Claim USDC on Base
+#### Claim USDC on Base
 
-1. Open [Claim fees](https://layerswap.io/dashboard/claim) and connect the wallet specified in `recipient`.
-2. Switch to Base mainnet and check **Available to claim**. Keep some ETH on Base to cover gas.
-3. Confirm the claim in your wallet to receive the full available USDC balance at that address.
+1. On **Earnings**, select **Connect wallet** and connect the wallet that matches the recipient address.
+2. Select **Claim** next to that address. Switch to Base mainnet if prompted. You’ll need ETH on Base for gas.
+3. Confirm the transaction in your wallet. You’ll receive the full claimable USDC balance at that address.
 
 ## Multi-provider routes
 
