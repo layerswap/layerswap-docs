@@ -8,11 +8,12 @@ Layerswap fees are designed to be transparent and predictable. Every quote inclu
 
 ## Fee breakdown
 
-The total cost of a transfer is made up of three components:
+The cost of a transfer depends on the route and whether the integration adds a fee.
 
 | Component | Description |
 |---|---|
 | **Layerswap fee** | A percentage-based service fee defined per route (e.g. 0.05%). This is Layerswap's commission for facilitating the transfer. |
+| **Integrator fee** | An optional fee set by the app as a percentage of the accepted input amount. See [Integrator fees](#integrator-fees). |
 | **Bridge expenses** | Covers gas and network costs on the source and destination chains. This is typically a fixed USD amount, periodically updated to reflect current network conditions. On multi-provider routes, an external bridge may add a percentage-based component. |
 | **Market impact** | The price difference caused by on-chain swaps when the route involves a DEX. For same-token transfers (e.g. USDC → USDC) this is typically $0. |
 
@@ -46,6 +47,55 @@ market impact =
   + refuel.amount_in_usd
 ```
 
+## Integrator fees
+
+Your app can charge an optional fee on API v2 swaps and split it among multiple wallets. You earn the fee only when a swap completes. Failed, expired, and refunded swaps earn no integrator fee.
+
+The API reports the fee in the swap's source token. Recipients claim their earnings in **USDC on Base mainnet**, regardless of the swap route. No separate agreement is required to use integrator fees.
+
+### Set a fee on a swap
+
+Include the same `integrator_fee_splits` array in the POST requests for [route limits](/api-reference/swaps/post-swap-route-limits), [a quote](/api-reference/swaps/post-quote), and [swap creation](/api-reference/swaps/create-swap). Omit the field to charge no integrator fee.
+
+To charge **0.50%**, add the following field to each request. Replace the placeholder with the recipient’s Base wallet address. The recipient must be able to sign a claim with that wallet.
+
+```json
+{
+  "integrator_fee_splits": [
+    { "recipient": "YOUR_BASE_WALLET_ADDRESS", "bps": 50 }
+  ]
+}
+```
+
+- Set `bps` in whole basis points of the accepted input amount. **100 bps = 1%**.
+- Use up to 20 nonzero Base wallet addresses. The combined rate cannot exceed 2,000 bps (20%). Entries with zero bps are ignored.
+- To split a 0.50% fee between two wallets, you could assign 30 bps to one and 20 bps to the other.
+
+At 50 bps, a swap with an input of 0.1 ETH has an integrator fee of 0.0005 ETH. The quote includes this fee in `total_fee`. Discounts and sponsorships do not reduce it.
+
+To check the fee for an individual swap, read `data.swap.integrator_fee` in [swap details](/api-reference/swaps/get-swap-details).
+
+### Track and claim fees in the Partner Dashboard
+
+<Note>
+  **Earnings** is coming soon to the [Partner Dashboard](https://layerswap.io/dashboard). Once it's available, you can track balances and claim USDC from the same page.
+</Note>
+
+Layerswap distributes fees in batches roughly every two weeks, or sooner when enough fees have accumulated. If you need an earlier payout, [contact the partnerships team](https://layerswap.io/dashboard/chat).
+
+Sign in and open [Earnings](https://layerswap.io/dashboard/earnings). Select **Add address**, enter the Base address you used in `recipient`, and select **Save**. You can track up to 20 addresses without connecting a wallet.
+
+| Balance | What it means |
+|---|---|
+| **Pending USDC** | Fees earned on completed swaps that are awaiting distribution. |
+| **Claimable USDC** | The amount you can withdraw now. |
+
+#### Claim USDC on Base
+
+1. On **Earnings**, select **Connect wallet** and connect the wallet that matches the recipient address.
+2. Select **Claim** next to that address. Switch to Base mainnet if prompted. You’ll need ETH on Base for gas.
+3. Confirm the transaction in your wallet. You’ll receive the full claimable USDC balance at that address.
+
 ## Multi-provider routes
 
 Layerswap can chain its own liquidity with external bridges — CCTP, LayerZero, Axelar, CCIP, or native rollup bridges — to serve routes that aren't covered by direct liquidity alone.
@@ -60,6 +110,7 @@ The availability of fast, direct routes depends on where liquidity is positioned
 |---|---|
 | `blockchain_fee` | Network and provider execution costs for the selected route and configuration |
 | `service_fee` | Layerswap's service fee for executing the swap |
+| `integrator_fee` | Optional app fee in source-token units, included in `total_fee` |
 | `total_fee` | Combined quote fees in source-token units; does not include `refuel_in_source` |
 | `total_fee_in_usd` | USD value of `total_fee` |
 | `fee_discount` | Discount applied when calculating the quote, when present |
