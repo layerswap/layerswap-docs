@@ -273,8 +273,6 @@
   },
   "seo": {
     "metatags": {
-      "og:title": "Layerswap Docs",
-      "og:description": "Layerswap makes cross-chain asset swapping & bridging accessible to everyone. Explore its features, supported networks, tokens, & integration options",
       "og:logo": "/logo/dark.svg"
     },
     "indexing": "navigable"
