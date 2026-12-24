@@ -1,18 +1,10 @@
 overlay: 1.1.0
 info:
-  title: Quote page descriptions
+  title: Detailed quote page description
   version: 1.0.0
 extends: https://api.layerswap.io/swagger/v2/swagger.json
 actions:
-  # Keep the API's full parameter guidance in the page body below each summary.
-  - target: $.paths['/api/v2/quote'].get
-    update:
-      x-mint:
-        content: ""
-        metadata:
-          description: Preview fees and the amount the recipient will receive for a given swap amount and route.
-  - target: $.paths['/api/v2/quote'].get['x-mint'].content
-    copy: $.paths['/api/v2/quote'].get.description
+  # Keep the API's full parameter guidance below the summary.
   - target: $.paths['/api/v2/detailed_quote'].get
     update:
       x-mint:
